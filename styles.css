@@ -274,3 +274,95 @@ h1,h2,p,form{margin:0}
 .doc .meta{color:var(--label2);font-size:13px}
 .doc .todo{background:color-mix(in srgb,var(--orange) 22%,transparent);border-radius:6px;padding:0 4px}
 .doc .back{display:inline-block;margin:0 4px 6px;font-size:17px;text-decoration:none}
+
+/* Days-left ring check icon */
+.ring-c strong.ring-check{display:grid;place-items:center;color:var(--ink-green)}
+.ring-c strong.ring-check svg{width:54px;height:54px}
+.hero.duo .ring-c strong.ring-check svg{width:34px;height:34px}
+
+/* Subtle secondary link & dual-eye quick toggles */
+.link.subtle{color:var(--label2);font-size:14px;margin-top:6px}
+.eye-toggles{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;
+  background:var(--fill);color:var(--label2);font-size:14px;font-weight:600;transition:background .18s,color .18s;
+}
+.chip svg{width:15px;height:15px}
+.chip.on{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--ink-green)}
+
+/* Wear-time timer */
+.timer-bar{
+  margin-top:14px;background:var(--card);border-radius:20px;padding:10px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.timer-bar.warn{box-shadow:inset 0 0 0 1.5px var(--ink-orange)}
+.timer-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:34px;color:var(--ink-blue);font-size:15px;font-weight:600}
+.timer-btn svg{width:18px;height:18px}
+.timer-info{display:flex;flex-direction:column;min-width:0}
+.timer-info strong{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.timer-bar.warn .timer-info strong,.timer-bar.warn .timer-info span{color:var(--ink-orange)}
+.timer-info span{font-size:13px;color:var(--label2)}
+.timer-stop{
+  flex:none;min-height:36px;padding:0 14px;border-radius:18px;
+  background:var(--fill);color:var(--label);font-size:14px;font-weight:600;
+}
+
+/* Calendar hint & dual-eye badges */
+.dot{position:relative}
+.cal-badge{
+  position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;
+  background:var(--ink-orange);color:#fff;font-style:normal;font-size:9px;font-weight:700;
+  display:grid;place-items:center;line-height:1;box-shadow:0 0 0 1.5px var(--card);
+}
+.cal-badge.eye-only{background:var(--ink-blue)}
+.grid .is-partial .dot{background:color-mix(in srgb,var(--fill-blue) 58%,transparent);color:#fff;font-weight:600}
+.cal-hint{font-size:12.5px;color:var(--label2);padding:8px 8px 2px}
+
+/* Direct numeric input inside stock stepper */
+.row .stepper-in{
+  width:52px;min-height:34px;padding:4px 2px;text-align:center;font-size:17px;font-weight:600;
+  font-variant-numeric:tabular-nums;background:transparent;border-radius:8px;
+  -moz-appearance:textfield;
+}
+.row .stepper-in::-webkit-outer-spin-button,.row .stepper-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* Prescription card button & modal table */
+.rx-k{display:inline-flex;align-items:center;gap:8px}
+.rx-k svg{width:19px;height:19px;flex:none}
+.rx-card{margin-top:16px;background:var(--bg);border-radius:18px;padding:12px 14px;text-align:left}
+.rx-head,.rx-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px;align-items:center;padding:7px 0}
+.rx-head.single,.rx-row.single{grid-template-columns:1fr 1.2fr}
+.rx-head{font-size:13px;font-weight:600;color:var(--label2);border-bottom:.5px solid var(--sep);padding-top:2px}
+.rx-row+.rx-row{border-top:.5px solid var(--sep)}
+.rx-k{font-size:14px;color:var(--label2)}
+.rx-v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;word-break:break-word}
+
+/* Update banner & iOS install tip */
+.banner{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--card);border-radius:18px;padding:10px 14px;margin-bottom:10px;
+  box-shadow:0 4px 16px rgba(0,0,0,.08);font-size:14px;
+}
+.banner-btn{
+  flex:none;min-height:32px;padding:0 12px;border-radius:16px;
+  background:var(--fill-blue);color:#fff;font-size:13px;font-weight:600;
+}
+.tip-card{
+  margin-top:16px;background:var(--card);border-radius:20px;padding:14px 16px;
+  font-size:14px;color:var(--label2);line-height:1.4;text-align:center;
+}
+.tip-card .link{margin-top:6px}
+
+/* Toast notification */
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom) + 92px);
+  z-index:50;width:min(398px,calc(100% - 32px));display:flex;justify-content:center;
+  pointer-events:none;
+}
+.toast-box{
+  pointer-events:auto;display:flex;align-items:center;gap:14px;
+  background:var(--label);color:var(--bg);border-radius:24px;padding:11px 18px;
+  font-size:14.5px;font-weight:500;box-shadow:var(--shadow);animation:rise .22s cubic-bezier(.3,.8,.3,1);
+}
+.toast-undo{color:var(--blue2);font-weight:700;font-size:14.5px}

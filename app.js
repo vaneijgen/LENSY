@@ -4,7 +4,7 @@
 const CFG = self.LENSY_CONFIG || {};
 const KEY = 'lensy_v1';
 const SITE = location.origin + location.pathname.replace(/index\.html$/, '');
-const TYPES = { daily: 1, weekly: 7, biweekly: 14, monthly: 30 };
+const TYPES = { daily: 1, weekly: 7, biweekly: 14, monthly: 30, custom: 30 };
 const app = document.getElementById('app');
 const tabsEl = document.getElementById('tabs');
 const modalEl = document.getElementById('modal');
@@ -25,15 +25,18 @@ const TEXT = {
     'cal.worn': 'Worn', 'cal.last': 'Last day of this pair', 'cal.until': 'Lasts until {d}', 'cal.ifdaily': ', if you wear them every day',
     'cal.due': 'Due for replacement', 'cal.month': 'This month', 'cal.all': 'All time', 'cal.streak': 'Current streak',
     'n.days': '{n} days', 'n.day': '1 day',
-    'cal.prev': 'Previous month', 'cal.next': 'Next month', 'stock.less': 'One less', 'stock.more': 'One more',
-    'cal.export': 'Add wear days to calendar', 'cal.google': 'Add reminder to Google Calendar',
+    'cal.prev': 'Previous month', 'cal.next': 'Next month', 'cal.today': 'Today', 'stock.less': 'One less', 'stock.more': 'One more',
+    'cal.export': 'Add wear days to calendar', 'cal.google': 'Add reminder to Google Calendar', 'cal.google.eye': 'Add {eye} reminder to Google Calendar',
+    'cal.history': 'Recent pairs', 'cal.history.avg': 'Average per pair',
     'ics.worn': 'Contact lenses worn', 'ics.replace': 'Replace contact lenses',
-    'lens.schedule': 'Replacement schedule', 'type.daily': 'Daily', 'type.weekly': 'Weekly', 'type.biweekly': '2-week', 'type.monthly': 'Monthly',
+    'lens.schedule': 'Replacement schedule', 'type.daily': 'Daily', 'type.weekly': 'Weekly', 'type.biweekly': '2-week', 'type.monthly': 'Monthly', 'type.custom': 'Custom',
+    'lens.days': 'Days per pair', 'lens.days.eye': 'Days per lens', 'lens.dualDetails': 'Different per eye',
     'lens.opened': 'Opened on', 'lens.details': 'Details (optional)', 'f.brand': 'Brand', 'f.power': 'Power', 'f.bc': 'Base curve', 'f.dia': 'Diameter', 'f.notes': 'Notes',
     'ph.notes': 'For dry eyes',
     'set.account': 'Account', 'set.signin': 'Sign in or create account', 'set.signin.note': 'Keeps your data safe and the same on every device.',
     'set.nocloud': 'Accounts are not set up yet. See setup/SETUP.md.',
-    'set.export': 'Download my data', 'set.signout': 'Sign out', 'set.delete': 'Delete account',
+    'set.data': 'Backup', 'set.export': 'Download my data', 'set.import': 'Restore from backup', 'set.signout': 'Sign out', 'set.delete': 'Delete account',
+    'imp.title': 'Restore backup?', 'imp.text': 'This replaces your current lens details, settings and wear history ({n} days) with the backup file.', 'imp.ok': 'Restore', 'imp.bad': 'This file is not a valid LENSY backup.', 'imp.done': 'Backup restored.',
     'set.syncerr': 'Could not sync. LENSY retries when you are online.',
     'set.dual': 'Track each eye separately', 'set.count': 'Count down by', 'count.worn': 'Days worn', 'count.calendar': 'Days since opening',
     'set.count.note': 'Most makers count from the day you open a pair. Ask your optician.',
@@ -82,15 +85,18 @@ const TEXT = {
     'cal.worn': 'Gedragen', 'cal.last': 'Laatste dag van dit paar', 'cal.until': 'Gaat mee tot {d}', 'cal.ifdaily': ', als je ze elke dag draagt',
     'cal.due': 'Aan vervanging toe', 'cal.month': 'Deze maand', 'cal.all': 'Totaal', 'cal.streak': 'Huidige reeks',
     'n.days': '{n} dagen', 'n.day': '1 dag',
-    'cal.prev': 'Vorige maand', 'cal.next': 'Volgende maand', 'stock.less': 'Eén minder', 'stock.more': 'Eén meer',
-    'cal.export': 'Draagdagen naar agenda', 'cal.google': 'Herinnering in Google Agenda',
+    'cal.prev': 'Vorige maand', 'cal.next': 'Volgende maand', 'cal.today': 'Vandaag', 'stock.less': 'Eén minder', 'stock.more': 'Eén meer',
+    'cal.export': 'Draagdagen naar agenda', 'cal.google': 'Herinnering in Google Agenda', 'cal.google.eye': 'Herinnering ({eye}) in Google Agenda',
+    'cal.history': 'Vorige paren', 'cal.history.avg': 'Gemiddeld per paar',
     'ics.worn': 'Lenzen gedragen', 'ics.replace': 'Lenzen vervangen',
-    'lens.schedule': 'Vervangschema', 'type.daily': 'Dag', 'type.weekly': 'Week', 'type.biweekly': '2 weken', 'type.monthly': 'Maand',
+    'lens.schedule': 'Vervangschema', 'type.daily': 'Dag', 'type.weekly': 'Week', 'type.biweekly': '2 weken', 'type.monthly': 'Maand', 'type.custom': 'Aangepast',
+    'lens.days': 'Dagen per paar', 'lens.days.eye': 'Dagen per lens', 'lens.dualDetails': 'Verschillend per oog',
     'lens.opened': 'Geopend op', 'lens.details': 'Details (optioneel)', 'f.brand': 'Merk', 'f.power': 'Sterkte', 'f.bc': 'Basiscurve', 'f.dia': 'Diameter', 'f.notes': 'Notities',
     'ph.notes': 'Voor droge ogen',
     'set.account': 'Account', 'set.signin': 'Inloggen of account maken', 'set.signin.note': 'Houdt je gegevens veilig en gelijk op elk toestel.',
     'set.nocloud': 'Accounts zijn nog niet ingesteld. Zie setup/SETUP.md.',
-    'set.export': 'Mijn gegevens downloaden', 'set.signout': 'Uitloggen', 'set.delete': 'Account verwijderen',
+    'set.data': 'Back-up', 'set.export': 'Mijn gegevens downloaden', 'set.import': 'Herstellen uit back-up', 'set.signout': 'Uitloggen', 'set.delete': 'Account verwijderen',
+    'imp.title': 'Back-up herstellen?', 'imp.text': 'Dit vervangt je huidige lensgegevens, instellingen en draaggeschiedenis ({n} dagen) door het back-upbestand.', 'imp.ok': 'Herstellen', 'imp.bad': 'Dit bestand is geen geldige LENSY-back-up.', 'imp.done': 'Back-up hersteld.',
     'set.syncerr': 'Synchroniseren lukte niet. LENSY probeert opnieuw zodra je online bent.',
     'set.dual': 'Elk oog apart bijhouden', 'set.count': 'Aftellen op', 'count.worn': 'Draagdagen', 'count.calendar': 'Dagen sinds openen',
     'set.count.note': 'De meeste fabrikanten tellen vanaf de dag van openen. Vraag het je opticien.',
@@ -139,15 +145,18 @@ const TEXT = {
     'cal.worn': 'Getragen', 'cal.last': 'Letzter Tag dieses Paars', 'cal.until': 'Hält bis {d}', 'cal.ifdaily': ', wenn du sie jeden Tag trägst',
     'cal.due': 'Muss ersetzt werden', 'cal.month': 'Diesen Monat', 'cal.all': 'Insgesamt', 'cal.streak': 'Aktuelle Serie',
     'n.days': '{n} Tage', 'n.day': '1 Tag',
-    'cal.prev': 'Vorheriger Monat', 'cal.next': 'Nächster Monat', 'stock.less': 'Eins weniger', 'stock.more': 'Eins mehr',
-    'cal.export': 'Tragetage in den Kalender', 'cal.google': 'Erinnerung in Google Kalender',
+    'cal.prev': 'Vorheriger Monat', 'cal.next': 'Nächster Monat', 'cal.today': 'Heute', 'stock.less': 'Eins weniger', 'stock.more': 'Eins mehr',
+    'cal.export': 'Tragetage in den Kalender', 'cal.google': 'Erinnerung in Google Kalender', 'cal.google.eye': 'Erinnerung ({eye}) in Google Kalender',
+    'cal.history': 'Letzte Paare', 'cal.history.avg': 'Durchschnitt pro Paar',
     'ics.worn': 'Kontaktlinsen getragen', 'ics.replace': 'Kontaktlinsen ersetzen',
-    'lens.schedule': 'Austauschrhythmus', 'type.daily': 'Tag', 'type.weekly': 'Woche', 'type.biweekly': '2 Wochen', 'type.monthly': 'Monat',
+    'lens.schedule': 'Austauschrhythmus', 'type.daily': 'Tag', 'type.weekly': 'Woche', 'type.biweekly': '2 Wochen', 'type.monthly': 'Monat', 'type.custom': 'Eigene',
+    'lens.days': 'Tage pro Paar', 'lens.days.eye': 'Tage pro Linse', 'lens.dualDetails': 'Je Auge unterschiedlich',
     'lens.opened': 'Geöffnet am', 'lens.details': 'Details (optional)', 'f.brand': 'Marke', 'f.power': 'Stärke', 'f.bc': 'Basiskurve', 'f.dia': 'Durchmesser', 'f.notes': 'Notizen',
     'ph.notes': 'Für trockene Augen',
     'set.account': 'Konto', 'set.signin': 'Anmelden oder Konto erstellen', 'set.signin.note': 'Hält deine Daten sicher und auf allen Geräten gleich.',
     'set.nocloud': 'Konten sind noch nicht eingerichtet. Siehe setup/SETUP.md.',
-    'set.export': 'Meine Daten herunterladen', 'set.signout': 'Abmelden', 'set.delete': 'Konto löschen',
+    'set.data': 'Sicherung', 'set.export': 'Meine Daten herunterladen', 'set.import': 'Aus Sicherung wiederherstellen', 'set.signout': 'Abmelden', 'set.delete': 'Konto löschen',
+    'imp.title': 'Sicherung wiederherstellen?', 'imp.text': 'Dies ersetzt deine aktuellen Linsendaten, Einstellungen und deinen Tragverlauf ({n} Tage) durch die Sicherungsdatei.', 'imp.ok': 'Wiederherstellen', 'imp.bad': 'Diese Datei ist keine gültige LENSY-Sicherung.', 'imp.done': 'Sicherung wiederhergestellt.',
     'set.syncerr': 'Synchronisieren fehlgeschlagen. LENSY versucht es erneut, sobald du online bist.',
     'set.dual': 'Jedes Auge einzeln erfassen', 'set.count': 'Herunterzählen nach', 'count.worn': 'Tragetage', 'count.calendar': 'Tage seit Öffnen',
     'set.count.note': 'Die meisten Hersteller zählen ab dem Tag, an dem du ein Paar öffnest. Frag deinen Optiker.',
@@ -196,15 +205,18 @@ const TEXT = {
     'cal.worn': 'Portées', 'cal.last': 'Dernier jour de cette paire', 'cal.until': 'Tient jusqu’au {d}', 'cal.ifdaily': ', si tu les portes tous les jours',
     'cal.due': 'À remplacer', 'cal.month': 'Ce mois-ci', 'cal.all': 'Au total', 'cal.streak': 'Série en cours',
     'n.days': '{n} jours', 'n.day': '1 jour',
-    'cal.prev': 'Mois précédent', 'cal.next': 'Mois suivant', 'stock.less': 'Un de moins', 'stock.more': 'Un de plus',
-    'cal.export': 'Ajouter les jours portés à l’agenda', 'cal.google': 'Rappel dans Google Agenda',
+    'cal.prev': 'Mois précédent', 'cal.next': 'Mois suivant', 'cal.today': 'Aujourd’hui', 'stock.less': 'Un de moins', 'stock.more': 'Un de plus',
+    'cal.export': 'Ajouter les jours portés à l’agenda', 'cal.google': 'Rappel dans Google Agenda', 'cal.google.eye': 'Rappel ({eye}) dans Google Agenda',
+    'cal.history': 'Paires précédentes', 'cal.history.avg': 'Moyenne par paire',
     'ics.worn': 'Lentilles portées', 'ics.replace': 'Remplacer les lentilles',
-    'lens.schedule': 'Rythme de remplacement', 'type.daily': 'Jour', 'type.weekly': 'Semaine', 'type.biweekly': '2 semaines', 'type.monthly': 'Mois',
+    'lens.schedule': 'Rythme de remplacement', 'type.daily': 'Jour', 'type.weekly': 'Semaine', 'type.biweekly': '2 semaines', 'type.monthly': 'Mois', 'type.custom': 'Autre',
+    'lens.days': 'Jours par paire', 'lens.days.eye': 'Jours par lentille', 'lens.dualDetails': 'Différent par œil',
     'lens.opened': 'Ouverte le', 'lens.details': 'Détails (facultatif)', 'f.brand': 'Marque', 'f.power': 'Puissance', 'f.bc': 'Rayon de courbure', 'f.dia': 'Diamètre', 'f.notes': 'Notes',
     'ph.notes': 'Pour les yeux secs',
     'set.account': 'Compte', 'set.signin': 'Se connecter ou créer un compte', 'set.signin.note': 'Garde tes données en sécurité et identiques sur tous tes appareils.',
     'set.nocloud': 'Les comptes ne sont pas encore configurés. Voir setup/SETUP.md.',
-    'set.export': 'Télécharger mes données', 'set.signout': 'Se déconnecter', 'set.delete': 'Supprimer le compte',
+    'set.data': 'Sauvegarde', 'set.export': 'Télécharger mes données', 'set.import': 'Restaurer une sauvegarde', 'set.signout': 'Se déconnecter', 'set.delete': 'Supprimer le compte',
+    'imp.title': 'Restaurer la sauvegarde ?', 'imp.text': 'Cela remplace tes détails de lentilles, réglages et historique ({n} jours) par le fichier de sauvegarde.', 'imp.ok': 'Restaurer', 'imp.bad': 'Ce fichier n’est pas une sauvegarde LENSY valide.', 'imp.done': 'Sauvegarde restaurée.',
     'set.syncerr': 'La synchronisation a échoué. LENSY réessaie dès que tu es en ligne.',
     'set.dual': 'Suivre chaque œil séparément', 'set.count': 'Décompter selon', 'count.worn': 'Jours portés', 'count.calendar': 'Jours depuis l’ouverture',
     'set.count.note': 'La plupart des fabricants comptent à partir du jour où tu ouvres une paire. Demande à ton opticien.',
@@ -253,15 +265,18 @@ const TEXT = {
     'cal.worn': 'Usadas', 'cal.last': 'Último día de este par', 'cal.until': 'Duran hasta el {d}', 'cal.ifdaily': ', si las llevas todos los días',
     'cal.due': 'Toca cambiarlas', 'cal.month': 'Este mes', 'cal.all': 'En total', 'cal.streak': 'Racha actual',
     'n.days': '{n} días', 'n.day': '1 día',
-    'cal.prev': 'Mes anterior', 'cal.next': 'Mes siguiente', 'stock.less': 'Uno menos', 'stock.more': 'Uno más',
-    'cal.export': 'Añadir días de uso al calendario', 'cal.google': 'Recordatorio en Google Calendar',
+    'cal.prev': 'Mes anterior', 'cal.next': 'Mes siguiente', 'cal.today': 'Hoy', 'stock.less': 'Uno menos', 'stock.more': 'Uno más',
+    'cal.export': 'Añadir días de uso al calendario', 'cal.google': 'Recordatorio en Google Calendar', 'cal.google.eye': 'Recordatorio ({eye}) en Google Calendar',
+    'cal.history': 'Pares anteriores', 'cal.history.avg': 'Media por par',
     'ics.worn': 'Lentillas usadas', 'ics.replace': 'Cambiar lentillas',
-    'lens.schedule': 'Frecuencia de cambio', 'type.daily': 'Día', 'type.weekly': 'Semana', 'type.biweekly': '2 semanas', 'type.monthly': 'Mes',
+    'lens.schedule': 'Frecuencia de cambio', 'type.daily': 'Día', 'type.weekly': 'Semana', 'type.biweekly': '2 semanas', 'type.monthly': 'Mes', 'type.custom': 'Otro',
+    'lens.days': 'Días por par', 'lens.days.eye': 'Días por lentilla', 'lens.dualDetails': 'Diferente por ojo',
     'lens.opened': 'Abiertas el', 'lens.details': 'Detalles (opcional)', 'f.brand': 'Marca', 'f.power': 'Graduación', 'f.bc': 'Curva base', 'f.dia': 'Diámetro', 'f.notes': 'Notas',
     'ph.notes': 'Para ojo seco',
     'set.account': 'Cuenta', 'set.signin': 'Iniciar sesión o crear cuenta', 'set.signin.note': 'Mantiene tus datos seguros e iguales en todos tus dispositivos.',
     'set.nocloud': 'Las cuentas aún no están configuradas. Consulta setup/SETUP.md.',
-    'set.export': 'Descargar mis datos', 'set.signout': 'Cerrar sesión', 'set.delete': 'Eliminar cuenta',
+    'set.data': 'Copia de seguridad', 'set.export': 'Descargar mis datos', 'set.import': 'Restaurar copia de seguridad', 'set.signout': 'Cerrar sesión', 'set.delete': 'Eliminar cuenta',
+    'imp.title': '¿Restaurar copia de seguridad?', 'imp.text': 'Esto reemplaza tus datos de lentillas, ajustes e historial ({n} días) por el archivo de copia de seguridad.', 'imp.ok': 'Restaurar', 'imp.bad': 'Este archivo no es una copia de seguridad válida de LENSY.', 'imp.done': 'Copia de seguridad restaurada.',
     'set.syncerr': 'No se pudo sincronizar. LENSY lo vuelve a intentar cuando tengas conexión.',
     'set.dual': 'Seguir cada ojo por separado', 'set.count': 'Contar por', 'count.worn': 'Días de uso', 'count.calendar': 'Días desde que se abrieron',
     'set.count.note': 'La mayoría de los fabricantes cuentan desde el día en que abres un par. Pregunta a tu óptico.',
@@ -327,31 +342,47 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const nDays = n => n === 1 ? t('n.day') : t('n.days', { n });
 
 /* ---------- state ---------- */
-function blankEye() { return { type: 'monthly', start: today(), stock: null, brand: '', power: '', bc: '', dia: '', notes: '' }; }
+const DETAIL_FIELDS = ['brand', 'power', 'bc', 'dia', 'notes'];
+function blankEye() { return { type: 'monthly', days: 30, start: today(), stock: null, brand: '', power: '', bc: '', dia: '', notes: '' }; }
 function defaults() {
-  return { eyes: { left: blankEye(), right: blankEye() }, dual: false, log: {}, count: 'worn', notif: { on: false, time: '20:00' },
+  return { eyes: { left: blankEye(), right: blankEye() }, dual: false, dualDetails: false, log: {}, history: [], count: 'worn', notif: { on: false, time: '20:00' },
     theme: 'auto', lang: 'auto', onboarded: false, updated: 0, uid: null, fresh: false, ops: [], consent: null };
 }
+function eyeMax(e) {
+  if (e && e.type === 'custom') return Number.isInteger(e.days) && e.days >= 2 && e.days <= 365 ? e.days : 30;
+  return (e && TYPES[e.type]) || 30;
+}
+function eyeDetailsEmpty(e) { return !e || DETAIL_FIELDS.every(k => !e[k]); }
+function copyEyeDetails(from, to) { DETAIL_FIELDS.forEach(k => { to[k] = from[k]; }); }
 function cleanEye(e) {
   const b = blankEye(); if (!e || typeof e !== 'object') return b;
   if (TYPES[e.type]) b.type = e.type;
+  if (Number.isInteger(e.days) && e.days >= 2 && e.days <= 365) b.days = e.days;
   if (isDate(e.start) && e.start <= addDays(today(), 1)) b.start = e.start;
   if (Number.isInteger(e.stock) && e.stock >= 0 && e.stock <= 999) b.stock = e.stock;
-  ['brand', 'power', 'bc', 'dia', 'notes'].forEach(k => { if (typeof e[k] === 'string') b[k] = e[k].slice(0, 120); });
+  DETAIL_FIELDS.forEach(k => { if (typeof e[k] === 'string') b[k] = e[k].slice(0, 120); });
   return b;
+}
+function cleanHistory(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(x => x && isDate(x.start) && isDate(x.end) && Number.isInteger(x.worn) && x.worn >= 0 && x.worn <= 999)
+    .slice(-20)
+    .map(x => ({ side: x.side === 'left' || x.side === 'right' ? x.side : 'both', start: x.start, end: x.end, worn: x.worn, max: Number.isInteger(x.max) && x.max >= 1 && x.max <= 365 ? x.max : 30 }));
 }
 // Copies only known, well-formed settings from untrusted input (storage or server) onto d.
 function applySettings(raw, d) {
   d = d || S; if (!raw || typeof raw !== 'object') return d;
   d.eyes = { left: cleanEye(raw.eyes && raw.eyes.left), right: cleanEye(raw.eyes && raw.eyes.right) };
   d.dual = !!raw.dual;
+  d.dualDetails = !!raw.dualDetails;
+  d.history = cleanHistory(raw.history);
   d.count = raw.count === 'calendar' ? 'calendar' : 'worn';
   d.notif = { on: !!(raw.notif && raw.notif.on), time: raw.notif && /^([01]\d|2[0-3]):[0-5]\d$/.test(raw.notif.time || '') ? raw.notif.time : '20:00' };
   d.theme = raw.theme === 'light' || raw.theme === 'dark' ? raw.theme : 'auto';
   d.lang = LANGS.includes(raw.lang) ? raw.lang : 'auto';
   return d;
 }
-function settingsBlob() { return { eyes: S.eyes, dual: S.dual, count: S.count, notif: S.notif, theme: S.theme, lang: S.lang, onboarded: S.onboarded }; }
+function settingsBlob() { return { eyes: S.eyes, dual: S.dual, dualDetails: S.dualDetails, history: S.history, count: S.count, notif: S.notif, theme: S.theme, lang: S.lang, onboarded: S.onboarded }; }
 function load() {
   const d = defaults(); let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -367,30 +398,36 @@ function load() {
   return d;
 }
 let S = load();
-const ui = { tab: 'today', side: 'left', month: null, modal: null, msg: '', sent: false, syncErr: false };
+const ui = { tab: 'today', side: 'left', detailSide: 'left', month: null, modal: null, msg: '', sent: false, syncErr: false, impMsg: '', impErr: false };
 let ringPrev = {};
 
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
   mirror();
 }
+function setSyncErr(on) {
+  if (ui.syncErr !== on) { ui.syncErr = on; softRender(); }
+}
 // A settings change: remember when, save, and send to the account if signed in.
 let pushTimer = 0;
 function touch() {
   S.updated = Date.now(); persist();
-  if (sb && user) { clearTimeout(pushTimer); pushTimer = setTimeout(() => pushSettings().then(() => { ui.syncErr = false; }, () => { ui.syncErr = true; }), 700); }
+  if (sb && user) { clearTimeout(pushTimer); pushTimer = setTimeout(() => pushSettings().then(() => setSyncErr(false), () => setSyncErr(true)), 700); }
 }
 
 /* ---------- lens maths ---------- */
 const sides = () => S.dual ? ['left', 'right'] : ['left'];
 function stats(side) {
-  const eye = S.eyes[side], max = TYPES[eye.type], td = today(), wornToday = !!S.log[td];
+  const eye = S.eyes[side], max = eyeMax(eye), td = today(), wornToday = !!S.log[td];
   const r = { type: eye.type, max, daily: eye.type === 'daily', last: null, tone: 'ok', lastToday: false, over: false };
   if (r.daily) { r.used = wornToday ? 1 : 0; r.left = 1 - r.used; r.frac = r.left; return r; }
   if (S.count === 'calendar') {
     r.used = Math.max(0, diffDays(eye.start, td));
     r.over = r.used >= max;
-    if (!r.over) r.last = addDays(eye.start, max - 1);
+    if (!r.over) {
+      r.last = addDays(eye.start, max - 1);
+      r.lastToday = r.last === td;
+    }
   } else {
     r.used = Object.keys(S.log).filter(d => d >= eye.start && d <= td).length;
     r.lastToday = r.used === max && wornToday;
@@ -451,13 +488,14 @@ const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const MINUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>';
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>';
 const typeSeg = cur => seg('type', Object.keys(TYPES).map(k => [k, t('type.' + k)]), cur);
+const daysRow = e => e.type !== 'custom' ? '' : `<label class="row"><span class="k">${t(S.dual ? 'lens.days.eye' : 'lens.days')}</span><input type="number" inputmode="numeric" min="2" max="365" data-field="days" value="${eyeMax(e)}"></label>`;
 const openedRow = e => e.type === 'daily' ? '' : `<label class="row"><span class="k">${t('lens.opened')}</span><input type="date" data-field="start" value="${e.start}" max="${today()}"></label>`;
 
 /* ---------- views ---------- */
 function vWelcome() {
   const e = S.eyes.left;
   return `<section class="welcome"><img src="icon-192.png" alt="" width="84" height="84"><h1>LENSY</h1><p class="lead">${t('w.lead')}</p>`
-    + `<section class="group"><h2>${t('w.which')}</h2><div class="list"><div class="row stack">${typeSeg(e.type)}</div>${openedRow(e)}`
+    + `<section class="group"><h2>${t('w.which')}</h2><div class="list"><div class="row stack">${typeSeg(e.type)}</div>${daysRow(e)}${openedRow(e)}`
     + `<label class="row"><span class="k">${t('f.brand')}</span><input type="text" autocomplete="off" data-field="brand" value="${esc(e.brand)}" placeholder="Acuvue Oasys" maxlength="120"></label></div></section>`
     + `<button class="btn primary" data-act="start">${t('w.start')}</button>`
     + (sb ? `<button class="link" data-act="auth">${t('w.have')}</button>` : '')
@@ -474,11 +512,12 @@ function vToday() {
   const logBtn = worn
     ? `<button class="btn done" data-act="day" data-date="${td}" aria-pressed="true">${CHECK}${t('logged')}</button>`
     : `<button class="btn primary" data-act="day" data-date="${td}" aria-pressed="false">${t('log')}</button>`;
-  const due = !S.dual && st[0].over;
-  if (due) {
-    // The pair is used up: starting a new one becomes the main action.
-    h += `<button class="btn primary" data-act="newpair" data-side="left">${t('newpair')}</button>`;
+  const overSides = sides().filter((s, i) => st[i].over);
+  if (overSides.length) {
+    // At least one pair/lens is used up: starting a new one becomes the main action.
+    overSides.forEach(s => { h += `<button class="btn primary" data-act="newpair" data-side="${s}">${S.dual ? t('newlens.' + s) : t('newpair')}</button>`; });
     h += worn ? `<button class="btn done" data-act="day" data-date="${td}" aria-pressed="true">${CHECK}${t('logged')}</button>` : `<button class="link" data-act="day" data-date="${td}">${t('log')}</button>`;
+    if (S.dual) sides().forEach((s, i) => { if (!st[i].daily && !st[i].over) h += `<button class="link" data-act="newpair" data-side="${s}">${t('newlens.' + s)}</button>`; });
   } else {
     h += logBtn + (worn ? `<p class="hint">${t('undo')}</p>` : '');
     sides().forEach((s, i) => { if (!st[i].daily) h += `<button class="link" data-act="newpair" data-side="${s}">${S.dual ? t('newlens.' + s) : t('newpair')}</button>`; });
@@ -498,6 +537,7 @@ function vCalendar() {
   const td = today(), now = new Date();
   if (!ui.month) ui.month = { y: now.getFullYear(), m: now.getMonth() };
   const y = ui.month.y, m = ui.month.m, first = new Date(y, m, 1);
+  const isCurMonth = y === now.getFullYear() && m === now.getMonth();
   const offset = (first.getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
   const lasts = {}, notes = [];
   sides().forEach(s => {
@@ -508,6 +548,7 @@ function vCalendar() {
   });
   let h = head(t('tab.calendar'));
   h += `<section class="card cal"><div class="cal-nav"><h2>${new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric' }).format(first)}</h2><div>`
+    + (isCurMonth ? '' : `<button class="cal-today" data-act="today-month">${t('cal.today')}</button>`)
     + `<button data-act="month" data-val="-1" aria-label="${t('cal.prev')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>`
     + `<button data-act="month" data-val="1" aria-label="${t('cal.next')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>`
     + '</div></div><div class="grid">';
@@ -517,33 +558,50 @@ function vCalendar() {
   for (let d = 1; d <= n; d++) {
     const ds = y + '-' + pad(m + 1) + '-' + pad(d), w = !!S.log[ds], fut = ds > td;
     if (w) count++;
-    h += `<button data-act="day" data-date="${ds}"${fut ? ' disabled' : ''} class="${w ? 'is-worn ' : ''}${ds === td ? 'is-today ' : ''}${fut ? 'is-future ' : ''}${lasts[ds] && !w ? 'is-last' : ''}" aria-label="${fmt(ds, { day: 'numeric', month: 'long' })}${w ? ', ' + t('cal.worn') : ''}${lasts[ds] ? ', ' + t('cal.last') : ''}"${fut ? '' : ` aria-pressed="${w}"`}><span class="dot">${d}</span></button>`;
+    h += `<button data-act="day" data-date="${ds}"${fut ? ' disabled' : ''} class="${w ? 'is-worn ' : ''}${ds === td ? 'is-today ' : ''}${fut ? 'is-future ' : ''}${lasts[ds] ? 'is-last' : ''}" aria-label="${fmt(ds, { day: 'numeric', month: 'long' })}${w ? ', ' + t('cal.worn') : ''}${lasts[ds] ? ', ' + t('cal.last') : ''}"${fut ? '' : ` aria-pressed="${w}"`}><span class="dot">${d}</span></button>`;
   }
   h += `</div><div class="legend"><span><i class="a"></i>${t('cal.worn')}</span><span><i class="b"></i>${t('cal.last')}</span></div></section>`;
   if (notes.length) h += `<section class="group">${notes.join('')}</section>`;
+  const avg = S.history.length ? Math.round(S.history.reduce((a, x) => a + x.worn, 0) / S.history.length) : null;
   h += '<section class="group"><div class="list">'
     + `<div class="row"><span class="k">${t('cal.month')}</span><span class="v">${nDays(count)}</span></div>`
     + `<div class="row"><span class="k">${t('cal.all')}</span><span class="v">${nDays(Object.keys(S.log).length)}</span></div>`
-    + `<div class="row"><span class="k">${t('cal.streak')}</span><span class="v">${nDays(streak())}</span></div></div></section>`;
-  const g = googleLink();
+    + `<div class="row"><span class="k">${t('cal.streak')}</span><span class="v">${nDays(streak())}</span></div>`
+    + (avg != null ? `<div class="row"><span class="k">${t('cal.history.avg')}</span><span class="v">${nDays(avg)}</span></div>` : '')
+    + '</div></section>';
+  if (S.history.length) {
+    h += `<section class="group"><h2>${t('cal.history')}</h2><div class="list">`
+      + S.history.slice(-5).reverse().map(x => {
+        const who = x.side === 'left' || x.side === 'right' ? t('eye.' + x.side) + ' · ' : '';
+        const span = fmt(x.start, { day: 'numeric', month: 'short' }) + ' – ' + fmt(x.end, { day: 'numeric', month: 'short' });
+        return `<div class="row"><span class="k">${who}${span}</span><span class="v">${nDays(x.worn)}</span></div>`;
+      }).join('') + '</div></section>';
+  }
+  const gLinks = googleLinks();
   h += `<section class="group"><div class="list"><button class="row action" data-act="ics"><span class="k">${t('cal.export')}</span></button>`
-    + (g ? `<a class="row action" href="${g}" target="_blank" rel="noopener noreferrer"><span class="k">${t('cal.google')}</span></a>` : '') + '</div></section>';
+    + gLinks.map(g => `<a class="row action" href="${g.url}" target="_blank" rel="noopener noreferrer"><span class="k">${g.label}</span></a>`).join('')
+    + '</div></section>';
   return h;
 }
 
 function vLenses() {
   const side = S.dual ? ui.side : 'left', e = S.eyes[side];
+  const dSide = S.dual ? ui.side : (S.dualDetails ? ui.detailSide : 'left'), de = S.eyes[dSide];
   let h = head(t('tab.lenses'));
   if (S.dual) h += seg('side', [['left', t('eye.left')], ['right', t('eye.right')]], side, 'top');
-  h += `<section class="group"><h2>${t('lens.schedule')}</h2><div class="list"><div class="row stack">${typeSeg(e.type)}</div>${openedRow(e)}`
+  h += `<section class="group"><h2>${t('lens.schedule')}</h2><div class="list"><div class="row stack">${typeSeg(e.type)}</div>${daysRow(e)}${openedRow(e)}`
     + `<div class="row"><span class="k">${t(e.type === 'daily' ? 'f.stock.daily' : S.dual ? 'f.stock.lens' : 'f.stock')}</span><span class="stepper">`
     + `<button data-act="stock" data-val="-1" aria-label="${t('stock.less')}"${e.stock == null ? ' disabled' : ''}>${MINUS}</button><b class="round" aria-live="polite">${e.stock == null ? '\u2013' : e.stock}</b><button data-act="stock" data-val="1" aria-label="${t('stock.more')}">${PLUS}</button></span></div></div></section>`;
   h += `<section class="group"><h2>${t('lens.details')}</h2><div class="list">`;
+  if (!S.dual) {
+    h += `<div class="row"><span class="k">${t('lens.dualDetails')}</span>${sw('dualDetails', S.dualDetails, t('lens.dualDetails'))}</div>`;
+    if (S.dualDetails) h += `<div class="row stack">${seg('detailSide', [['left', t('eye.left')], ['right', t('eye.right')]], ui.detailSide)}</div>`;
+  }
   [['brand', 'Acuvue Oasys', 'text'], ['power', '−2.50', 'text'], ['bc', '8.5', 'decimal'], ['dia', '14.0', 'decimal'], ['notes', t('ph.notes'), 'text']].forEach(f => {
-    h += `<label class="row"><span class="k">${t('f.' + f[0])}</span><input type="text" inputmode="${f[2]}" autocomplete="off" data-field="${f[0]}" value="${esc(e[f[0]])}" placeholder="${esc(f[1])}" maxlength="120"></label>`;
+    h += `<label class="row"><span class="k">${t('f.' + f[0])}</span><input type="text" inputmode="${f[2]}" autocomplete="off" data-field="${f[0]}" value="${esc(de[f[0]])}" placeholder="${esc(f[1])}" maxlength="120"></label>`;
   });
   h += '</div></section>';
-  const link = shopLink(side);
+  const link = shopLink(dSide);
   if (link) h += `<section class="group"><div class="list"><a class="row action" href="${link}" target="_blank" rel="sponsored noopener noreferrer"><span class="k">${t('shop.order')}</span></a></div><p class="note">${t('shop.ad')}</p></section>`;
   return h;
 }
@@ -554,7 +612,6 @@ function vSettings() {
   if (!sb) h += `<p class="note">${t('set.nocloud')}</p>`;
   else if (!user) h += `<div class="list"><button class="row action" data-act="auth"><span class="k">${t('set.signin')}</span></button></div><p class="note">${t('set.signin.note')}</p>`;
   else h += `<div class="list"><div class="row"><span class="k">${t('a.email')}</span><span class="v">${esc(user.email || '')}</span></div>`
-    + `<button class="row action" data-act="export"><span class="k">${t('set.export')}</span></button>`
     + `<button class="row action" data-act="signout"><span class="k">${t('set.signout')}</span></button></div>`
     + (ui.syncErr ? `<p class="note warn">${t('set.syncerr')}</p>` : '');
   h += '</section>';
@@ -572,10 +629,15 @@ function vSettings() {
     + langOpts.map(o => `<option value="${o[0]}"${o[0] === S.lang ? ' selected' : ''}${o[0] === 'auto' ? '' : ` lang="${o[0]}"`}>${esc(o[1])}</option>`).join('')
     + `</select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></span></label></div></section>`;
   h += `<section class="group"><h2>${t('set.look')}</h2><div class="list"><div class="row stack">${seg('theme', [['auto', t('look.auto')], ['light', t('look.light')], ['dark', t('look.dark')]], S.theme)}</div></div></section>`;
+  h += `<section class="group"><h2>${t('set.data')}</h2><div class="list">`
+    + `<button class="row action" data-act="export"><span class="k">${t('set.export')}</span></button>`
+    + `<button class="row action" data-act="import"><span class="k">${t('set.import')}</span></button></div>`
+    + `<input type="file" id="imp-file" accept="application/json,.json" hidden>`
+    + (ui.impMsg ? `<p class="note${ui.impErr ? ' warn' : ''}">${t(ui.impMsg)}</p>` : '') + '</section>';
   h += `<section class="group"><div class="list">${user ? `<button class="row danger" data-act="delete">${t('set.delete')}</button>` : `<button class="row danger" data-act="clear">${t('set.erase')}</button>`}</div></section>`;
   h += `<section class="group"><div class="list"><a class="row action" href="privacy.html"><span class="k">${t('set.privacy')}</span></a></div></section>`;
   const op = CFG.operator && typeof CFG.operator.name === 'string' ? CFG.operator.name.trim() : '';
-  return h + `<p class="foot">LENSY 3.1${op ? ' \u00b7 ' + esc(op) : ''}<br>${t('foot.med')}<br>${t('foot')}</p>`;
+  return h + `<p class="foot">LENSY 3.2${op ? ' \u00b7 ' + esc(op) : ''}<br>${t('foot.med')}<br>${t('foot')}</p>`;
 }
 
 const VIEWS = { today: vToday, calendar: vCalendar, lenses: vLenses, settings: vSettings };
@@ -610,8 +672,16 @@ function applyTheme() {
 }
 
 /* ---------- sheets ---------- */
-function openModal(o) { ui.modal = o; renderModal(); }
-function closeModal() { ui.modal = null; modalEl.innerHTML = ''; }
+let lastFocus = null;
+function openModal(o) {
+  if (!ui.modal && document.activeElement instanceof HTMLElement) lastFocus = document.activeElement;
+  ui.modal = o; renderModal();
+}
+function closeModal() {
+  ui.modal = null; modalEl.innerHTML = '';
+  if (lastFocus && lastFocus.isConnected) { try { lastFocus.focus(); } catch (e) {} }
+  lastFocus = null;
+}
 function renderModal() {
   const o = ui.modal; if (!o) { modalEl.innerHTML = ''; return; }
   let box = '';
@@ -737,7 +807,7 @@ function queueOp(d, on) {
   if (!sb || !user) return;
   S.ops.push({ d, on }); persist();
   clearTimeout(opsTimer);
-  opsTimer = setTimeout(() => flushOps(user.id).then(() => { ui.syncErr = false; }, () => { ui.syncErr = true; }), 400);
+  opsTimer = setTimeout(() => flushOps(user.id).then(() => setSyncErr(false), () => setSyncErr(true)), 400);
 }
 
 async function authSubmit() {
@@ -790,9 +860,14 @@ async function deleteAccount() {
 
 /* ---------- calendar export ---------- */
 function replaceDates() { return sides().map(s => { const st = stats(s); return st.last ? { side: s, date: addDays(st.last, 1) } : null; }).filter(Boolean); }
-function googleLink() {
-  const r = replaceDates()[0]; if (!r) return '';
-  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t('ics.replace')) + '&dates=' + r.date.replace(/-/g, '') + '/' + addDays(r.date, 1).replace(/-/g, '');
+function googleLinks() {
+  return replaceDates().map(r => {
+    const title = t('ics.replace') + (S.dual ? ' (' + t('eye.' + r.side) + ')' : '');
+    return {
+      url: 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(title) + '&dates=' + r.date.replace(/-/g, '') + '/' + addDays(r.date, 1).replace(/-/g, ''),
+      label: S.dual ? t('cal.google.eye', { eye: t('eye.' + r.side) }) : t('cal.google')
+    };
+  });
 }
 function buildICS() {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
@@ -822,8 +897,54 @@ function shareOrDownload(file) {
   else download(file);
 }
 function exportData() {
-  const out = { app: 'LENSY', exported: new Date().toISOString(), account: user ? user.email : null, consentGiven: S.consent, lenses: S.eyes, wearDays: Object.keys(S.log).sort(), settings: { dual: S.dual, count: S.count, reminder: S.notif, language: S.lang, appearance: S.theme } };
+  const out = { app: 'LENSY', exported: new Date().toISOString(), account: user ? user.email : null, consentGiven: S.consent, lenses: S.eyes, wearDays: Object.keys(S.log).sort(), history: S.history, settings: { dual: S.dual, dualDetails: S.dualDetails, count: S.count, reminder: S.notif, language: S.lang, appearance: S.theme } };
   download(new File([JSON.stringify(out, null, 2)], 'lensy-data.json', { type: 'application/json' }));
+}
+function parseBackup(raw) {
+  if (!raw || typeof raw !== 'object' || raw.app !== 'LENSY' || !raw.lenses || typeof raw.lenses !== 'object' || !Array.isArray(raw.wearDays)) return null;
+  const days = {};
+  const td = today();
+  raw.wearDays.forEach(d => { if (isDate(d) && d <= td) days[d] = true; });
+  const set = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+  const blob = {
+    eyes: raw.lenses,
+    dual: set.dual,
+    dualDetails: set.dualDetails,
+    history: raw.history,
+    count: set.count,
+    notif: set.reminder,
+    lang: set.language,
+    theme: set.appearance
+  };
+  return { blob, days };
+}
+function applyBackup(parsed) {
+  const prevDays = Object.keys(S.log);
+  const nextDays = Object.keys(parsed.days);
+  applySettings(parsed.blob);
+  S.log = parsed.days;
+  S.onboarded = true;
+  if (sb && user) {
+    prevDays.forEach(d => { if (!S.log[d]) S.ops.push({ d, on: false }); });
+    nextDays.forEach(d => { if (!prevDays.includes(d)) S.ops.push({ d, on: true }); });
+    clearTimeout(opsTimer);
+    opsTimer = setTimeout(() => flushOps(user.id).then(() => setSyncErr(false), () => setSyncErr(true)), 400);
+  }
+  ui.impMsg = 'imp.done'; ui.impErr = false;
+  applyTheme(); touch(); render();
+}
+function handleImportFile(file) {
+  if (!file || file.size > 2 * 1024 * 1024) { ui.impMsg = 'imp.bad'; ui.impErr = true; render(); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    let parsed = null;
+    try { parsed = parseBackup(JSON.parse(String(reader.result || ''))); } catch (e) {}
+    if (!parsed) { ui.impMsg = 'imp.bad'; ui.impErr = true; render(); return; }
+    const count = Object.keys(parsed.days).length;
+    openModal({ kind: 'confirm', title: t('imp.title'), text: t('imp.text', { n: count }), ok: t('imp.ok'), fn: () => applyBackup(parsed) });
+  };
+  reader.onerror = () => { ui.impMsg = 'imp.bad'; ui.impErr = true; render(); };
+  reader.readAsText(file);
 }
 
 /* ---------- reminders ---------- */
@@ -849,9 +970,16 @@ async function absorbPending() { // "Yes" taps made on a notification while the 
     const c = await caches.open('lensy-state'), r = await c.match(PENDING_URL);
     if (!r) return;
     const list = await r.json(); await c.delete(PENDING_URL);
-    let changed = false;
-    (Array.isArray(list) ? list : []).forEach(d => { if (isDate(d) && d <= today() && !S.log[d]) { S.log[d] = true; queueOp(d, true); changed = true; } });
-    if (changed) { persist(); softRender(); }
+    let changed = false, counted = false;
+    const td = today();
+    (Array.isArray(list) ? list : []).forEach(d => {
+      if (isDate(d) && d <= td && !S.log[d]) {
+        S.log[d] = true; queueOp(d, true); changed = true;
+        if (d === td) sides().forEach(s => { const e = S.eyes[s]; if (e.type === 'daily' && e.stock != null && e.stock > 0) { e.stock--; counted = true; } });
+      }
+    });
+    if (counted) { touch(); softRender(); }
+    else if (changed) { persist(); softRender(); }
   } catch (e) {}
 }
 function b64uBytes(s) {
@@ -911,12 +1039,13 @@ async function setReminder(on) {
 
 /* ---------- events ---------- */
 function setDay(d) {
-  if (d > today()) return;
+  const td = today();
+  if (d > td) return;
   const on = !S.log[d];
   if (on) S.log[d] = true; else delete S.log[d];
   if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) {}
-  let counted = false; // daily lenses: each worn day uses one from the stock
-  sides().forEach(s => { const e = S.eyes[s]; if (e.type === 'daily' && e.stock != null) { e.stock = Math.max(0, Math.min(999, e.stock + (on ? -1 : 1))); counted = true; } });
+  let counted = false; // daily lenses: toggling today adjusts spare stock (backfilling past days does not)
+  if (d === td) sides().forEach(s => { const e = S.eyes[s]; if (e.type === 'daily' && e.stock != null) { e.stock = Math.max(0, Math.min(999, e.stock + (on ? -1 : 1))); counted = true; } });
   if (counted) touch(); else persist();
   queueOp(d, on); render();
 }
@@ -933,12 +1062,17 @@ document.addEventListener('click', ev => {
       touch(); render(); return;
     }
     case 'modal-ok': { const fn = ui.modal && ui.modal.fn; closeModal(); if (fn) fn(); return; }
-    case 'tab': if (ui.tab !== el.dataset.tab) { ui.tab = el.dataset.tab; ui.msg = ''; ui.sent = false; render(); window.scrollTo(0, 0); } return;
+    case 'tab': if (ui.tab !== el.dataset.tab) { ui.tab = el.dataset.tab; ui.msg = ''; ui.sent = false; ui.impMsg = ''; render(); window.scrollTo(0, 0); } return;
     case 'day': setDay(el.dataset.date); return;
     case 'start': S.onboarded = true; touch(); render(); window.scrollTo(0, 0); return;
     case 'newpair': {
       const side = el.dataset.side;
       openModal({ kind: 'confirm', title: S.dual ? t('newlens.' + side) + '?' : t('new.title'), text: t('new.text'), ok: S.dual ? t('newlens.' + side) : t('new.ok'), fn: () => {
+        const prev = S.eyes[side], st = stats(side);
+        if (prev.type !== 'daily' && st.used > 0) {
+          S.history.push({ side: S.dual ? side : 'both', start: prev.start, end: today(), worn: st.used, max: st.max });
+          if (S.history.length > 20) S.history = S.history.slice(-20);
+        }
         S.eyes[side].start = today(); if (!S.dual) S.eyes.right.start = today();
         if (S.eyes[side].stock > 0) S.eyes[side].stock--; // one spare is now in use
         touch(); render();
@@ -946,20 +1080,36 @@ document.addEventListener('click', ev => {
       return;
     }
     case 'month': { let m = ui.month.m + +val, y = ui.month.y; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } ui.month = { y, m }; render(); return; }
+    case 'today-month': { const now = new Date(); ui.month = { y: now.getFullYear(), m: now.getMonth() }; render(); return; }
     case 'side': ui.side = val; render(); return;
+    case 'detailSide': ui.detailSide = val; render(); return;
+    case 'dualDetails': {
+      S.dualDetails = !S.dualDetails;
+      if (S.dualDetails && eyeDetailsEmpty(S.eyes.right) && !eyeDetailsEmpty(S.eyes.left)) copyEyeDetails(S.eyes.left, S.eyes.right);
+      ui.detailSide = 'left';
+      touch(); render(); return;
+    }
     case 'type': {
       const s = S.dual ? ui.side : 'left';
       if (TYPES[val] && S.eyes[s].type !== val) { S.eyes[s].type = val; S.eyes[s].start = today(); if (!S.dual) { S.eyes.right.type = val; S.eyes.right.start = today(); } }
       if (S.onboarded) touch(); else persist();
       render(); return;
     }
-    case 'dual': S.dual = !S.dual; ui.side = 'left'; touch(); render(); return;
+    case 'dual': {
+      S.dual = !S.dual; ui.side = 'left';
+      if (S.dual) {
+        if (eyeDetailsEmpty(S.eyes.right) && !eyeDetailsEmpty(S.eyes.left)) copyEyeDetails(S.eyes.left, S.eyes.right);
+        if (S.eyes.right.stock == null && S.eyes.left.stock != null) S.eyes.right.stock = S.eyes.left.stock;
+      }
+      touch(); render(); return;
+    }
     case 'count': S.count = val === 'calendar' ? 'calendar' : 'worn'; touch(); render(); return;
     case 'theme': S.theme = val; applySettings(settingsBlob()); applyTheme(); touch(); render(); return;
     case 'notif': setReminder(!S.notif.on); return;
     case 'test': notify().then(ok => { ui.sent = ok; ui.msg = ok ? '' : 'rem.testfail'; render(); }); return;
     case 'ics': shareOrDownload(new File([buildICS()], 'lensy.ics', { type: 'text/calendar' })); return;
     case 'export': exportData(); return;
+    case 'import': { const inp = document.getElementById('imp-file'); if (inp) { inp.value = ''; inp.click(); } return; }
     case 'auth': if (sb) openModal({ kind: 'auth', mode: 'in' }); return;
     case 'auth-mode': { const e = document.getElementById('a-email'); openModal({ kind: 'auth', mode: val, email: e ? e.value : '' }); return; }
     case 'oauth': if (sb && (val === 'google' || val === 'apple')) sb.auth.signInWithOAuth({ provider: val, options: { redirectTo: SITE } }).catch(() => authMsg('a.err', true)); return;
@@ -975,10 +1125,32 @@ document.addEventListener('submit', ev => {
 });
 document.addEventListener('input', ev => {
   const el = ev.target, f = el.dataset.field;
-  if (f && f !== 'start') { S.eyes[S.dual ? ui.side : 'left'][f] = el.value.slice(0, 120); touch(); }
+  if (!f || f === 'start') return;
+  if (f === 'days') {
+    const n = parseInt(el.value, 10);
+    if (Number.isInteger(n) && n >= 2 && n <= 365) {
+      const s = S.dual ? ui.side : 'left';
+      S.eyes[s].days = n; if (!S.dual) S.eyes.right.days = n;
+      if (S.onboarded) touch(); else persist();
+    }
+    return;
+  }
+  const s = S.dual ? ui.side : (S.dualDetails ? ui.detailSide : 'left');
+  const v = el.value.slice(0, 120);
+  S.eyes[s][f] = v;
+  if (!S.dual && !S.dualDetails) S.eyes.right[f] = v;
+  if (S.onboarded) touch(); else persist();
 });
 document.addEventListener('change', ev => {
   const el = ev.target;
+  if (el.id === 'imp-file' && el.files && el.files[0]) { handleImportFile(el.files[0]); return; }
+  if (el.dataset.field === 'days') {
+    const n = Math.max(2, Math.min(365, parseInt(el.value, 10) || 30));
+    const s = S.dual ? ui.side : 'left';
+    S.eyes[s].days = n; if (!S.dual) S.eyes.right.days = n;
+    if (S.onboarded) touch(); else persist();
+    render(); return;
+  }
   if (el.dataset.field === 'start') {
     if (isDate(el.value) && el.value <= today()) {
       S.eyes[S.dual ? ui.side : 'left'].start = el.value; if (!S.dual) S.eyes.right.start = el.value;
@@ -992,7 +1164,17 @@ document.addEventListener('change', ev => {
     touch();
   }
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.modal && !locked()) closeModal(); });
+document.addEventListener('keydown', ev => {
+  if (!ui.modal) return;
+  if (ev.key === 'Escape' && !locked()) { closeModal(); return; }
+  if (ev.key === 'Tab') {
+    const focusable = Array.from(modalEl.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex]:not([tabindex="-1"])'));
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+  }
+});
 
 let shownDay = today();
 document.addEventListener('visibilitychange', () => {

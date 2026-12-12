@@ -4,17 +4,18 @@ Keep track of the days you wear your contact lenses and see at a glance when you
 
 **Open the app:** https://vaneijgen.github.io/LENSY/
 
-LENSY is a web app that you add to your home screen, after which it behaves like a regular app on iPhone and Android. The interface is available in English and Dutch.
+LENSY is a web app that you add to your home screen, after which it behaves like a regular app on iPhone and Android. The interface is available in English, Dutch, German, French and Spanish.
 
 ## What it does
 
-- **Countdown per pair.** A ring shows how much of your current pair is left, with the date it lasts until. For daily, weekly, two-week and monthly lenses.
+- **Countdown per pair.** A ring shows how much of your current pair is left, with the date it lasts until. For daily, weekly, two-week, monthly and custom schedules.
 - **One tap a day.** Log today with a single button, or fill in earlier days in the calendar.
-- **Calendar.** A monthly overview of your wear days, with the last day of your current pair marked.
-- **Each eye separately.** Optional, for people whose left and right lens follow a different schedule.
+- **Calendar and history.** A monthly overview of your wear days, with the last day of your current pair marked, plus your recent pairs and average wear days.
+- **Each eye separately.** Enter separate lens details (brand, power, base curve, diameter, notes) per eye, or track left and right lenses on completely separate schedules.
 - **Stock.** Track how many spare pairs you have at home; the app tells you when you are running low.
 - **Reminder.** A daily notification asking whether you wore your lenses. On Android you answer Yes or No right from the notification.
 - **Calendar export.** Send your wear days and the replacement date to Apple Calendar, Google Calendar or Outlook.
+- **Backup and restore.** Download your data as a JSON file and restore from a backup at any time, with or without an account.
 - **Account (optional).** Sign in with email or Google to keep your data the same on all your devices. Without an account everything still works and stays on your device.
 
 ## Install on your phone

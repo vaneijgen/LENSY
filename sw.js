@@ -1,5 +1,5 @@
 /* LENSY service worker: offline support, reminders and the Yes/No buttons. */
-const VERSION = 'lensy-v6';
+const VERSION = 'lensy-v7';
 const STATE = 'lensy-state';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './config.js', './supabase.js', './privacy.html', './privacy.js', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const STATE_URL = new URL('./__lensy_state', self.location.href).href;
@@ -42,17 +42,24 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Own files only: newest version when online, saved copy when offline.
+// Own files only: serve cached copy immediately and refresh in the background (stale-while-revalidate).
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
-        return res;
+    caches.open(VERSION).then(cache =>
+      cache.match(req, { ignoreSearch: true }).then(hit => {
+        const fresh = fetch(req).then(res => {
+          if (res.ok) cache.put(req, res.clone());
+          return res;
+        }).catch(() => null);
+        if (hit) {
+          event.waitUntil(fresh);
+          return hit;
+        }
+        return fresh.then(res => res || (req.mode === 'navigate' ? cache.match('./index.html') : Response.error()));
       })
-      .catch(() => caches.open(VERSION).then(c => c.match(req, { ignoreSearch: true })).then(hit => hit || (req.mode === 'navigate' ? caches.open(VERSION).then(c => c.match('./index.html')) : Response.error())))
+    )
   );
 });
 
